@@ -212,14 +212,19 @@ void ROS2Visualizer::setup_subscribers(
                            "rostopic", cam_topic1);
     // Create sync filter (they have unique pointers internally, so we have to
     // use move logic here...)
+    // Use larger queue and compatible QoS to avoid message loss
+    rmw_qos_profile_t cam_qos_profile = rmw_qos_profile_default;
+    cam_qos_profile.depth = 100;
+    cam_qos_profile.reliability = RMW_QOS_POLICY_RELIABILITY_BEST_EFFORT;
+    cam_qos_profile.history = RMW_QOS_POLICY_HISTORY_KEEP_LAST;
     auto image_sub0 =
         std::make_shared<message_filters::Subscriber<sensor_msgs::msg::Image>>(
-            _node, cam_topic0);
+            _node, cam_topic0, cam_qos_profile);
     auto image_sub1 =
         std::make_shared<message_filters::Subscriber<sensor_msgs::msg::Image>>(
-            _node, cam_topic1);
+            _node, cam_topic1, cam_qos_profile);
     auto sync = std::make_shared<message_filters::Synchronizer<sync_pol>>(
-        sync_pol(10), *image_sub0, *image_sub1);
+        sync_pol(100), *image_sub0, *image_sub1);
     sync->registerCallback(std::bind(&ROS2Visualizer::callback_stereo, this,
                                      std::placeholders::_1,
                                      std::placeholders::_2, 0, 1));

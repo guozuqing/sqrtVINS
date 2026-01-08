@@ -1,0 +1,153 @@
+%YAML:1.0 # 必须在文件顶部指定文件类型
+
+verbosity: "INFO" # 日志级别: ALL, DEBUG, INFO, WARNING, ERROR, SILENT
+
+use_fej: true # 是否使用首次估计雅可比矩阵（启用以获得良好的一致性）
+integration: "rk4" # IMU积分方法: discrete, rk4, analytical（rk4或analytical会使用解析协方差传播）
+use_stereo: true # 启用双目
+max_cameras: 2 # 相机数量: 2=双目
+
+use_imuavg: true # 是否使用IMU平均
+use_rk4int: true # 是否使用RK4积分
+
+calib_cam_extrinsics: false # 使用VINS-Mono验证过的外参
+calib_cam_intrinsics: false # 是否优化相机内参（焦距、中心、畸变）
+calib_cam_timeoffset: true # 是否优化相机-IMU时间偏移
+calib_imu_intrinsics: false # 是否标定IMU内参（旋转和倾斜-缩放矩阵）
+calib_imu_g_sensitivity: false # 是否标定陀螺仪重力敏感度(Tg)
+
+max_clones: 15 # 滑动窗口中的克隆数量（增大可提高精度但增加计算量）
+max_slam: 75 # 状态向量中的特征数量
+max_slam_in_update: 30 # 更新可以分批进行，每批的特征数量
+max_msckf_in_update: 50 # 更新中使用的MSCKF特征数量
+dt_slam_delay: 0.0 # 初始化前的延迟（有助于避免不良初始化带来的不稳定）
+
+gravity_mag: 9.7887 # 当前位置的重力加速度大小 (m/s²) - 与VINS-Mono一致
+
+feat_rep_msckf: "GLOBAL_3D" # MSCKF特征表示: ANCHORED_MSCKF_INVERSE_DEPTH, GLOBAL_3D, ANCHORED_3D
+feat_rep_slam: "ANCHORED_MSCKF_INVERSE_DEPTH" # SLAM特征表示
+feat_rep_aruco: "ANCHORED_MSCKF_INVERSE_DEPTH" # ArUco标记特征表示
+
+# 零速度更新参数（用于检测静止状态）
+try_zupt: true # 是否尝试零速度更新
+zupt_chi2_multipler: 0 # 卡方检验倍数
+zupt_max_velocity: 0.1 # 最大速度阈值 (m/s)
+zupt_noise_multiplier: 10 # 噪声倍数
+zupt_max_disparity: 0.5 # 最大视差
+zupt_only_at_beginning: false # 是否仅在开始时使用
+
+# ==================================================================
+# 初始化参数
+# ==================================================================
+
+init_window_time: 0.15 # 收集初始化信息的时间窗口（秒）
+init_imu_thresh: 2.0 # 加速度计方差阈值，用于检测运动中的"抖动"
+init_max_disparity: 5.0 # 认为平台静止的最大视差（取决于分辨率）
+init_max_features: 400 # 初始化期间跟踪的特征数量（节省计算量）
+
+init_window_offset: 0.01 # 初始化窗口偏移
+init_grav_opt_max_iter: 100 # 重力优化最大迭代次数
+init_grav_opt_init_lambda: 100 # 重力优化初始lambda值
+init_grav_opt_converge_thres: 1e-6 # 重力优化收敛阈值
+init_grav_opt_lambda_decay: 0.2 # Lambda衰减率
+init_grav_min_feat: 10 # 重力优化最小特征数
+
+# 初始先验值
+init_prior_q: 0.1 # 姿态四元数先验
+init_prior_p: 0.0 # 位置先验
+init_prior_v: 1.0 # 速度先验
+init_prior_bg: 0.01 # 陀螺仪偏差先验
+init_prior_ba: 0.05 # 加速度计偏差先验
+
+init_prior_t: 0.001 # 时间偏移先验
+init_prior_qc: 0.001 # 相机姿态先验
+init_prior_pc: 0.001 # 相机位置先验
+init_prior_fc: 0.01 # 焦距先验
+init_prior_dc1: 0.01 # 畸变系数1先验
+init_prior_dc2: 1e-5 # 畸变系数2先验
+
+init_use_fej: true # 初始化时是否使用首次估计雅可比
+init_max_reproj: 3.0 # 最大重投影误差（像素）
+init_dyn_mle_max_iter: 10 # 动态MLE最大迭代次数
+init_ba_dx_converge_thres: 1e-6 # BA增量收敛阈值
+init_ba_res_converge_thres: 1e-4 # BA残差收敛阈值
+init_min_feat: 20 # 最小特征数
+init_max_feat: 100 # 最大特征数
+init_ba_huber_th: 999.0 # Huber损失阈值
+init_max_slam: 100 # 最大SLAM特征数
+
+step_debug: false # 步骤调试
+optimizer_debug: false # 优化器调试
+eigenvector_debug: false # 特征向量调试
+residual_debug: false # 残差调试
+dof: 1 # 自由度
+
+# 初始化日志记录
+record_init_pose: true # 记录初始化位姿
+record_init_timing: true # 记录初始化时间
+init_poses_log_file_path: /tmp/init_window_poses.txt # 位姿日志路径
+init_metadata_log_file_path: /tmp/init_window_timing.txt # 元数据日志路径
+
+use_bg_estimator: true # 使用背景估计器
+init_dyn_use: false # 使用动态初始化
+init_dyn_num_pose: 5 # 动态初始化位姿数量
+init_dyn_min_deg: -1 # 最小自由度
+
+init_dyn_bias_g: [ 0.0, 0.0, 0.0 ] # 陀螺仪偏差初值
+init_dyn_bias_a: [ 0.0, 0.0, 0.0 ] # 加速度计偏差初值
+
+# ==================================================================
+# 数据记录参数
+# ==================================================================
+
+record_timing_information: true # 是否记录时间信息
+record_timing_filepath: "/tmp/traj_timing.txt" # 时间信息文件路径
+
+save_total_state: true # 是否保存完整状态
+filepath_est: "/tmp/ov_estimate.txt" # 估计状态保存路径
+filepath_std: "/tmp/ov_estimate_std.txt" # 标准差保存路径
+filepath_gt: "/tmp/ov_groundtruth.txt" # 真值保存路径
+
+# ==================================================================
+# 前端特征跟踪参数
+# ==================================================================
+use_klt: true # 使用KLT跟踪（否则使用描述符匹配）
+num_pts: 250 # 每个相机提取的特征点数量（与VINS-Mono max_cnt一致）
+fast_threshold: 15 # FAST角点检测阈值（降低以检测更多特征）
+grid_x: 8 # 图像网格X方向分块数（用于特征均匀分布）
+grid_y: 5 # 图像网格Y方向分块数
+min_px_dist: 20 # 特征点之间的最小像素距离（与VINS-Mono min_dist一致）
+ransac_th: 1.0 # RANSAC异常值剔除阈值（像素）（与VINS-Mono F_threshold一致）
+knn_ratio: 0.65 # KNN匹配比率测试阈值
+track_frequency: 50 # 特征跟踪频率（Hz）（与VINS-Mono freq一致）
+downsample_cameras: false # 是否对相机图像进行下采样
+num_opencv_threads: 4 # OpenCV使用的线程数
+histogram_method: "HISTOGRAM" # 直方图均衡化方法
+
+# ArUco标记跟踪器
+use_aruco: false # 是否使用ArUco标记
+num_aruco: 1024 # ArUco标记数量
+downsize_aruco: true # 是否缩小ArUco图像
+
+fi_refine_features: true # 是否精细化特征
+
+# ==================================================================
+# 相机噪声和卡方检验阈值
+# ==================================================================
+
+# 相机噪声和卡方检验阈值倍数（增大可提高鲁棒性但可能降低精度）
+up_msckf_sigma_px: 1.5 # MSCKF更新像素噪声标准差
+up_msckf_chi2_multipler: 2 # MSCKF卡方检验倍数（放宽异常值检测）
+up_slam_sigma_px: 1.5 # SLAM更新像素噪声标准差
+init_slam_chi2_multipler: 2 # SLAM初始化卡方检验倍数
+up_slam_chi2_multipler: 2 # SLAM更新卡方检验倍数
+up_aruco_sigma_px: 1 # ArUco像素噪声标准差
+up_aruco_chi2_multipler: 1 # ArUco卡方检验倍数
+
+# 图像掩码
+use_mask: false # 是否使用掩码来排除无效区域
+
+# IMU和相机时空标定
+# IMU配置文件应包含正确的噪声值
+relative_config_imu: "kalibr_imu_chain.yaml" # IMU标定文件路径
+relative_config_imucam: "kalibr_imucam_chain.yaml" # 相机-IMU标定文件路径
